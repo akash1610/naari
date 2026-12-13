@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+next-env.d.ts
+*.tsbuildinfo
+naari-jewelry.zip
+naari-jewelry.tar.gz
