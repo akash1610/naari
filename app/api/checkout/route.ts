@@ -92,9 +92,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: session.url, orderId });
   } catch (error) {
     console.error("Stripe checkout failed", error);
+    const stripeError = error as { type?: string; message?: string };
+    const badKey = stripeError?.type === "StripeAuthenticationError";
     return NextResponse.json(
-      { error: "Payment could not be started. Please try again." },
-      { status: 502 },
+      {
+        error: badKey
+          ? "The Stripe key on the server was rejected. Fix STRIPE_SECRET_KEY and deploy again."
+          : "Payment could not be started. Please try again.",
+        detail: stripeError?.message ?? null,
+      },
+      { status: badKey ? 500 : 502 },
     );
   }
 }

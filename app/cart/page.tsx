@@ -9,6 +9,7 @@ export default function CartPage() {
   const { items, ready, subtotal, setQty, remove } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
 
   const shipping = subtotal >= FREE_SHIPPING_OVER || subtotal === 0 ? 0 : SHIPPING_FEE;
   const total = subtotal + shipping;
@@ -16,6 +17,7 @@ export default function CartPage() {
   async function startCheckout() {
     setLoading(true);
     setError(null);
+    setDetail(null);
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -25,7 +27,10 @@ export default function CartPage() {
         }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data?.error ?? "Checkout failed.");
+      if (!response.ok) {
+        setDetail(typeof data?.detail === "string" ? data.detail : null);
+        throw new Error(data?.error ?? "Checkout failed.");
+      }
       if (data.url) {
         window.location.href = data.url;
       } else {
@@ -143,6 +148,7 @@ export default function CartPage() {
           </button>
 
           {error && <p className="error-note">{error}</p>}
+          {detail && <p className="error-note" style={{ fontSize: "0.78rem" }}>{detail}</p>}
 
           <p className="secure-note">
             Payments are processed by Stripe. Cards, UPI and net banking.
